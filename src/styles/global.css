@@ -4,10 +4,10 @@
 
 @theme {
   --font-call: 'Montserrat', sans-serif;
-  --color-blue-call: oklch(38.1% 0.2363 266.3);
-  --color-emerald-dark: oklch(68.07% 0.1255 170.97);
+  --color-blue-call: oklch(32.30% 0.1417 261.2);
+  --color-emerald-dark: oklch(73.39% 0.1482 83.6);
   --color-black-call: oklch(26.13% 0.0447 192.37);
-  --color-emerald-light: oklch(89.29% 0.1699 169.35);
+  --color-emerald-light: oklch(73.39% 0.1482 83.6);
   --color-white-call: oklch(96.12% 0 0);
 }
 
@@ -53,8 +53,9 @@ article.how-block {
 }
 
 article.call-to-what {
-  background: url(/convocatoria/bg-call-what.jpg) no-repeat bottom center fixed;
-  background-size: cover;
+  /*background: url(/convocatoria/bg-call-what.jpg) no-repeat bottom center fixed;
+  background-size: cover;*/
+  background-color: var(--color-blue-call);
 }
 
 article.call-to-what strong {
