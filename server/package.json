@@ -1,0 +1,24 @@
+{
+    "name": "convocatoria-preregistration",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" \u0026\u0026 exit 1",
+        "start": "node index.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "GPL-3.0-only",
+    "type": "module",
+    "private": "true",
+    "dependencies": {
+        "express": "^5.1.0",
+        "googleapis": "^144.0.0",
+        "nodemailer": "^7.0.3",
+        "helmet": "^8.1.0",
+        "cors": "^2.8.5",
+        "express-rate-limit": "^7.5.0",
+        "dotenv": "^16.5.0"
+    }
+}
