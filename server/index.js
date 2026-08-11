@@ -31,9 +31,9 @@ function sheets() {
   });
   return google.sheets({ version: "v4", auth });
 }
-app.get("/health", (_req, res) => res.json({ ok: true }));
+app.get("/convocatoria/health", (_req, res) => res.json({ ok: true }));
 
-app.post("/api/preregistration", async (req, res) => {
+app.post("/convocatoria/api/preregistration", async (req, res) => {
   const email =
     typeof req.body?.email === "string"
       ? req.body.email.trim().toLowerCase()
