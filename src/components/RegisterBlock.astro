@@ -1,0 +1,197 @@
+<section class="container mx-auto max-w-3xl px-6 py-12">
+  <p class="text-center my-3">Comparte tus datos para recibir seguimiento de B@UNAM.</p>
+
+  <p id="registration-message" class="hidden my-6 rounded-lg border px-4 py-3 text-center" role="status" aria-live="polite"></p>
+  <form id="registration-form" class="mt-8 space-y-5" data-api-url={import.meta.env.PUBLIC_REGISTRATION_API_URL || "http://localhost:6602/convocatoria/api/registration"}>
+    <div>
+      <label for="email" class="block font-semibold">Correo electrónico</label>
+      <input id="email" name="email" type="email" class="w-full bg-gray-100 border border-gray-300 p-2 mt-1 rounded-sm" readonly required />
+    </div>
+    <div>
+      <label for="name" class="block font-semibold">Nombre</label>
+      <input id="name" name="name" type="text" maxlength="120" class="w-full bg-gray-100 border border-gray-300 p-2 mt-1 rounded-sm" required />
+    </div>
+    <div>
+      <label for="phone" class="block font-semibold">Teléfono de contacto</label>
+      <input id="phone" name="phone" type="tel" maxlength="30" class="w-full bg-gray-100 border border-gray-300 p-2 mt-1 rounded-sm" required />
+    </div>
+    <div>
+      <label for="age" class="block font-semibold">Edad</label>
+      <input id="age" name="age" type="number" min="1" max="120" class="w-full bg-gray-100 border border-gray-300 p-2 mt-1 rounded-sm" required />
+    </div>
+    <div>
+      <label for="country" class="block font-semibold">País de residencia</label>
+      <div id="country-autocomplete" class="relative mt-1">
+        <input id="country" name="country" type="text" maxlength="80" autocomplete="off" aria-autocomplete="list" aria-controls="country-options" aria-expanded="false" class="w-full bg-gray-100 border border-gray-300 p-3 rounded-lg outline-none transition focus:border-blue-call focus:ring-2 focus:ring-blue-call/20" placeholder="Escribe para buscar un país" required />
+        <ul id="country-options" role="listbox" class="absolute z-10 hidden max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"></ul>
+      </div>
+    </div>
+    <div>
+      <label for="referral" class="block font-semibold">¿Cómo se enteró de B@UNAM?</label>
+      <div id="referral-autocomplete" class="relative mt-1">
+        <input id="referral" name="referral" type="text" maxlength="120" autocomplete="off" aria-autocomplete="list" aria-controls="referral-options" aria-expanded="false" class="w-full bg-gray-100 border border-gray-300 p-3 rounded-lg outline-none transition focus:border-blue-call focus:ring-2 focus:ring-blue-call/20" placeholder="Escribe para buscar una opción" required />
+        <ul id="referral-options" role="listbox" class="absolute z-10 hidden w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"></ul>
+      </div>
+      <input id="referral-other" type="text" maxlength="120" class="hidden w-full bg-gray-100 border border-gray-300 p-3 mt-2 rounded-lg outline-none transition focus:border-blue-call focus:ring-2 focus:ring-blue-call/20" placeholder="Especifica cómo te enteraste" />
+    </div>
+    <button type="submit" class="w-full bg-yellow-call hover:bg-yellow-800 hover:text-white py-3 px-4 rounded font-semibold">Enviar información</button>
+  </form>
+</section>
+
+<script is:inline>
+  const form = document.getElementById("registration-form");
+  const emailInput = document.getElementById("email");
+  const message = document.getElementById("registration-message");
+  const countryInput = document.getElementById("country");
+  const countryOptions = document.getElementById("country-options");
+  const countryAutocomplete = document.getElementById("country-autocomplete");
+  const referralInput = document.getElementById("referral");
+  const referralOptions = document.getElementById("referral-options");
+  const referralAutocomplete = document.getElementById("referral-autocomplete");
+  const referralOther = document.getElementById("referral-other");
+  const referralCatalog = [
+    "Consulado / Embajada",
+    "Página de exalumnos UNAM",
+    "Página de B@UNAM",
+    "Sedes UNAM en el extranjero",
+    "IMME",
+    "Familiares",
+    "Amigos",
+    "Egresados",
+    "Otro",
+  ];
+  const email = new URLSearchParams(window.location.search).get("email")?.trim().toLowerCase() || "";
+  let countries = [];
+  emailInput.value = email;
+  fetch("/convocatoria/countries.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("No se pudo cargar el catálogo de países.");
+      return response.json();
+    })
+    .then((catalog) => {
+      countries = catalog;
+    })
+    .catch((error) => {
+      console.error("Country catalog error:", error);
+    });
+
+  function updateCountryOptions() {
+    const value = countryInput.value.trim().toLocaleLowerCase("es");
+    countryOptions.replaceChildren();
+    if (!value) {
+      countryOptions.classList.add("hidden");
+      countryInput.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    countries
+      .filter((country) => country.nameES.toLocaleLowerCase("es").includes(value))
+      .slice(0, 20)
+      .forEach((country) => {
+        const option = document.createElement("li");
+        option.setAttribute("role", "option");
+        option.className = "cursor-pointer px-4 py-2 text-sm hover:bg-blue-50";
+        option.textContent = `${country.nameES} (${country.nameEN})`;
+        option.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          countryInput.value = country.nameES;
+          countryOptions.classList.add("hidden");
+          countryInput.setAttribute("aria-expanded", "false");
+        });
+        countryOptions.appendChild(option);
+      });
+
+    countryOptions.classList.toggle("hidden", countryOptions.children.length === 0);
+    countryInput.setAttribute("aria-expanded", String(countryOptions.children.length > 0));
+  }
+
+  countryInput.addEventListener("input", updateCountryOptions);
+  document.addEventListener("click", (event) => {
+    if (!countryAutocomplete.contains(event.target)) {
+      countryOptions.classList.add("hidden");
+      countryInput.setAttribute("aria-expanded", "false");
+    }
+    if (!referralAutocomplete.contains(event.target)) {
+      referralOptions.classList.add("hidden");
+      referralInput.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  function updateReferralOptions() {
+    const value = referralInput.value.trim().toLocaleLowerCase("es");
+    referralOptions.replaceChildren();
+    if (!value) {
+      referralOptions.classList.add("hidden");
+      referralInput.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    referralCatalog
+      .filter((option) => option.toLocaleLowerCase("es").includes(value))
+      .forEach((optionValue) => {
+        const option = document.createElement("li");
+        option.setAttribute("role", "option");
+        option.className = "cursor-pointer px-4 py-2 text-sm hover:bg-blue-50";
+        option.textContent = optionValue;
+        option.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          referralInput.value = optionValue;
+          referralOptions.classList.add("hidden");
+          referralInput.setAttribute("aria-expanded", "false");
+          referralOther.classList.toggle("hidden", optionValue !== "Otro");
+          referralOther.required = optionValue === "Otro";
+        });
+        referralOptions.appendChild(option);
+      });
+
+    referralOptions.classList.toggle("hidden", referralOptions.children.length === 0);
+    referralInput.setAttribute("aria-expanded", String(referralOptions.children.length > 0));
+  }
+
+  referralInput.addEventListener("input", () => {
+    referralOther.classList.add("hidden");
+    referralOther.required = false;
+    updateReferralOptions();
+  });
+
+  if (!email) {
+    message.textContent = "No se encontró tu correo en el enlace. Solicita nuevamente el correo de ayuda.";
+    message.classList.remove("hidden");
+    message.classList.add("text-red-600");
+    form.querySelector("button").disabled = true;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    message.className = "hidden";
+
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      if (referralInput.value === "Otro") data.referral = referralOther.value.trim();
+      const response = await fetch(form.dataset.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const result = contentType.includes("application/json")
+        ? await response.json()
+        : { message: "El servidor no devolvió una respuesta válida. Verifica la URL del servicio." };
+      if (!response.ok) throw new Error(result.message || "No fue posible guardar tu registro.");
+      message.textContent = result.message;
+      message.className = "mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-center text-green-700";
+      form.reset();
+      emailInput.value = email;
+      referralOther.classList.add("hidden");
+      referralOther.required = false;
+      message.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      message.textContent = error.message;
+      message.className = "mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-red-600";
+      message.scrollIntoView({ behavior: "smooth", block: "start" });
+      button.disabled = false;
+    }
+  });
+</script>
