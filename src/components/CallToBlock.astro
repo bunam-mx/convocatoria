@@ -87,6 +87,11 @@
 
       const emailInput = document.getElementById('email');
       const email = emailInput.value;
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      const originalButtonText = submitButton.textContent;
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando...";
 
       try {
         const response = await fetch(document.getElementById("email-form").dataset.apiUrl, {
@@ -106,6 +111,9 @@
       } catch (error) {
         console.error("Error al enviar el formulario:", error);
         alert("Hubo un error al enviar el formulario.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
       }
     });
 
