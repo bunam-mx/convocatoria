@@ -22,11 +22,16 @@ body {
 }
 
 .header {
-  background: url(/convocatoria/background-call.png) no-repeat bottom center;
-  background-size: cover;
+  /* background: url(/convocatoria/background-call.png) no-repeat bottom center;
+  background-size: cover; */
+  background-color: #e3b82e;
 }
 .header span {
   display: block;
+}
+
+header.py-10 {
+  background-color: #162c43;
 }
 
 article, section.call-to {
@@ -68,4 +73,8 @@ article.call-to-what strong {
 article.call-to-register {
   background: url(/convocatoria/bg-call-register.jpg) no-repeat bottom center fixed;
   background-size: cover;
+}
+
+footer{
+  background-color: #75170d;
 }
